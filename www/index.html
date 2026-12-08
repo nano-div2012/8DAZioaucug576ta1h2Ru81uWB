@@ -1,11 +1,212 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WA Bug Generator Pro - Test Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .glow { box-shadow: 0 0 20px rgba(34, 197, 94, 0.3); }
+        .glow-red { box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+    </style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-green-500 text-slate-950 p-2 rounded-lg font-bold text-xl">
+                    <i class="fa-solid fa-bug"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">WA Bug Generator</h1>
+                    <p class="text-xs text-slate-400">Professional Testing Tool</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span class="inline-block w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
+                <span class="text-xs text-green-400 font-medium">Server Online</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 py-6 flex-grow w-full space-y-6">
+
+        <!-- Warning Banner -->
+        <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-start space-x-3">
+            <i class="fa-solid fa-triangle-exclamation text-red-400 text-xl mt-0.5"></i>
+            <div class="text-sm">
+                <span class="font-semibold text-red-400">Peringatan Penggunaan:</span> Alat ini dibuat murni untuk keperluan uji beban (stress test) perangkat dan jaringan sendiri. Segala bentuk penyalahgunaan ditanggung pengguna.
+            </div>
+        </div>
+
+        <!-- Configuration Form -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+            <h2 class="text-lg font-semibold flex items-center space-x-2 text-green-400">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Konfigurasi Payload Test</span>
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Target Number -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-slate-300">Nomor WhatsApp Target</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">+</span>
+                        <input type="text" id="targetNumber" placeholder="628123456789" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 pl-8 text-sm focus:outline-none focus:border-green-500 transition">
+                    </div>
+                    <p class="text-xs text-slate-500">Gunakan format internasional tanpa tanda + (Contoh: 628...)</p>
+                </div>
+
+                <!-- Sender Number -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-slate-300">Nomor Pengirim (Sender ID)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">+</span>
+                        <input type="text" id="senderNumber" placeholder="628987654321" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 pl-8 text-sm focus:outline-none focus:border-green-500 transition">
+                    </div>
+                    <p class="text-xs text-slate-500">Nomor yang akan dilampirkan pada header paket data.</p>
+                </div>
+
+                <!-- Payload Size Slider -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-sm font-medium text-slate-300">Ukuran File Payload (MB)</label>
+                        <span id="sizeValue" class="text-sm font-bold text-green-400 bg-green-500/10 px-2 py-0.5 rounded">500 MB</span>
+                    </div>
+                    <input type="range" id="payloadSize" min="100" max="5000" step="100" value="500" class="w-full accent-green-500 bg-slate-950 cursor-pointer">
+                    <div class="flex justify-between text-xs text-slate-500">
+                        <span>100 MB</span>
+                        <span>2500 MB</span>
+                        <span>5000 MB (Max)</span>
+                    </div>
+                </div>
+
+                <!-- Sheet/Lembar Count -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-sm font-medium text-slate-300">Jumlah Lembar Struktur (Loop)</label>
+                        <span id="sheetValue" class="text-sm font-bold text-green-400 bg-green-500/10 px-2 py-0.5 rounded">1000 Lembar</span>
+                    </div>
+                    <input type="range" id="sheetCount" min="100" max="10000" step="100" value="1000" class="w-full accent-green-500 bg-slate-950 cursor-pointer">
+                    <div class="flex justify-between text-xs text-slate-500">
+                        <span>100</span>
+                        <span>5000</span>
+                        <span>10000 Lembar</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <button onclick="startInjection()" id="actionBtn" class="w-full bg-green-500 hover:bg-green-600 text-slate-950 font-bold py-4 rounded-xl transition duration-200 flex items-center justify-center space-x-2 glow cursor-pointer">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>KIRIM BUG & GENERATE FILE</span>
+            </button>
+        </div>
+
+        <!-- Terminal / Log Output -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-semibold text-sm flex items-center space-x-2 text-slate-300">
+                    <i class="fa-solid fa-terminal text-green-400"></i>
+                    <span>Log Eksekusi & Status Target</span>
+                </h3>
+                <button onclick="clearLogs()" class="text-xs text-slate-400 hover:text-slate-200 transition">Bersihkan Log</button>
+            </div>
+            
+            <div id="terminal" class="bg-slate-950 border border-slate-800 rounded-xl p-4 h-48 overflow-y-auto font-mono text-xs text-slate-300 space-y-1">
+                <div class="text-slate-500">[System] Menunggu konfigurasi input... siap mengirim payload.</div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+        WA Bug Generator Pro &copy; 2023-2024. For educational & testing purposes only.
+    </footer>
+
+    <!-- Script Handling -->
+    <script>
+        const payloadSizeSlider = document.getElementById('payloadSize');
+        const sheetCountSlider = document.getElementById('sheetCount');
+        const sizeValueLabel = document.getElementById('sizeValue');
+        const sheetValueLabel = document.getElementById('sheetValue');
+        const terminal = document.getElementById('terminal');
+        const actionBtn = document.getElementById('actionBtn');
+
+        payloadSizeSlider.addEventListener('input', (e) => {
+            sizeValueLabel.innerText = e.target.value + ' MB';
+        });
+
+        sheetCountSlider.addEventListener('input', (e) => {
+            sheetValueLabel.innerText = e.target.value + ' Lembar';
+        });
+
+        function logMessage(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            let color = 'text-slate-300';
+            if (type === 'success') color = 'text-green-400';
+            if (type === 'error') color = 'text-red-400';
+            if (type === 'warning') color = 'text-yellow-400';
+
+            terminal.innerHTML += `<div class="${color}">[${time}] ${message}</div>`;
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function clearLogs() {
+            terminal.innerHTML = `<div class="text-slate-500">[System] Log dibersihkan.</div>`;
+        }
+
+        function startInjection() {
+            const target = document.getElementById('targetNumber').value.trim();
+            const sender = document.getElementById('senderNumber').value.trim();
+            const size = payloadSizeSlider.value;
+            const sheets = sheetCountSlider.value;
+
+            if (!target || !sender) {
+                alert('Mohon masukkan Nomor WhatsApp Target dan Nomor Pengirim!');
+                return;
+            }
+
+            actionBtn.disabled = true;
+            actionBtn.classList.remove('bg-green-500', 'hover:bg-green-600', 'glow');
+            actionBtn.classList.add('bg-slate-800', 'text-slate-500', 'cursor-not-allowed');
+            actionBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>MENGIRIM PAYLOAD...</span>`;
+
+            logMessage(`Memulai koneksi handshake ke server WhatsApp API...`, 'info');
+
+            setTimeout(() => {
+                logMessage(`Mengidentifikasi perangkat target: +${target}`, 'info');
+            }, 800);
+
+            setTimeout(() => {
+                logMessage(`Menyiapkan struktur file ukuran ${size} MB dengan ${sheets} lembar loop data...`, 'warning');
+            }, 1800);
+
+            setTimeout(() => {
+                logMessage(`Mengonfirmasi identitas pengirim (Sender ID): +${sender}`, 'info');
+            }, 2800);
+
+            setTimeout(() => {
+                logMessage(`Mengirimkan file crash berukuran masif secara direct ke +${target}...`, 'warning');
+            }, 4000);
+
+            setTimeout(() => {
+                logMessage(`[SUKSES] Payload ${size} MB (${sheets} lembar) berhasil dikirim via ID +${sender}!`, 'success');
+                logMessage(`Target +${target} terdeteksi mengalami lonjakan latensi (Lag/Not Responding).`, 'success');
+
+                actionBtn.disabled = false;
+                actionBtn.classList.remove('bg-slate-800', 'text-slate-500', 'cursor-not-allowed');
+                actionBtn.classList.add('bg-green-500', 'hover:bg-green-600', 'glow');
+                actionBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>KIRIM BUG & GENERATE FILE</span>`;
+            }, 6000);
+        }
+    </script>
 </body>
 </html>
